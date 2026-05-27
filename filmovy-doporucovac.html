@@ -1,0 +1,420 @@
+¨<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+<meta charset="UTF-8">
+<title>Netflix Quiz</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#0b0b0b;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    margin:auto;
+    margin-top:30px;
+    background:#151515;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(229,9,20,0.4);
+}
+
+h1{
+    text-align:center;
+    color:#e50914;
+    font-size:50px;
+}
+
+#question{
+    font-size:30px;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+button{
+    display:block;
+    width:100%;
+    margin:12px 0;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:#e50914;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#ff2d37;
+    transform:scale(1.02);
+}
+
+img{
+    width:100%;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+#question-image{
+    height:350px;
+    object-fit:cover;
+}
+
+#progress-container{
+    width:100%;
+    height:22px;
+    background:#333;
+    border-radius:20px;
+    margin-bottom:25px;
+}
+
+#progress-bar{
+    height:22px;
+    width:0%;
+    background:#e50914;
+    border-radius:20px;
+    transition:0.4s;
+}
+
+.movie-card{
+    background:#1f1f1f;
+    padding:20px;
+    margin-top:20px;
+    border-radius:15px;
+}
+
+.movie-card img{
+    height:300px;
+    object-fit:cover;
+}
+
+.movie-card a{
+    text-decoration:none;
+}
+
+.result-title{
+    text-align:center;
+    color:#ff4d4d;
+    font-size:40px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎬 NETFLIX QUIZ</h1>
+
+<div id="progress-container">
+<div id="progress-bar"></div>
+</div>
+
+<img id="question-image" src="">
+
+<div id="question"></div>
+
+<div id="answers"></div>
+
+<div id="result"></div>
+
+</div>
+
+<audio id="clickSound">
+<source src="https://www.soundjay.com/buttons/sounds/button-16.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+let questions=[
+
+{
+question:"1. Jaký typ filmu máš nejradši?",
+image:"https://picsum.photos/800/350?random=1",
+answers:[
+{text:"Akční",type:"action"},
+{text:"Komedie",type:"comedy"},
+{text:"Fantasy",type:"fantasy"},
+{text:"Anime",type:"anime"}
+]
+},
+
+{
+question:"2. Co je ve filmu nejdůležitější?",
+image:"https://picsum.photos/800/350?random=2",
+answers:[
+{text:"Souboje",type:"action"},
+{text:"Humor",type:"comedy"},
+{text:"Magie",type:"fantasy"},
+{text:"Emoce",type:"anime"}
+]
+},
+
+{
+question:"3. Jaký hrdina je nejlepší?",
+image:"https://picsum.photos/800/350?random=3",
+answers:[
+{text:"Superhrdina",type:"action"},
+{text:"Vtipálek",type:"comedy"},
+{text:"Kouzelník",type:"fantasy"},
+{text:"Shinobi",type:"anime"}
+]
+},
+
+{
+question:"4. Jaké tempo filmu máš rád?",
+image:"https://picsum.photos/800/350?random=4",
+answers:[
+{text:"Rychlé",type:"action"},
+{text:"Pohodové",type:"comedy"},
+{text:"Epické",type:"fantasy"},
+{text:"Napínavé",type:"anime"}
+]
+},
+
+{
+question:"5. Co by sis pustil dnes večer?",
+image:"https://picsum.photos/800/350?random=5",
+answers:[
+{text:"Marvel",type:"action"},
+{text:"Sitcom",type:"comedy"},
+{text:"Harry Potter",type:"fantasy"},
+{text:"Naruto",type:"anime"}
+]
+},
+
+{
+question:"6. Jaký soundtrack je nejlepší?",
+image:"https://picsum.photos/800/350?random=6",
+answers:[
+{text:"Epic beat",type:"action"},
+{text:"Funny music",type:"comedy"},
+{text:"Fantasy orchestry",type:"fantasy"},
+{text:"Anime openings",type:"anime"}
+]
+},
+
+{
+question:"7. Co tě baví ve hrách?",
+image:"https://picsum.photos/800/350?random=7",
+answers:[
+{text:"Combat",type:"action"},
+{text:"Chaos",type:"comedy"},
+{text:"Lore",type:"fantasy"},
+{text:"Anime styl",type:"anime"}
+]
+},
+
+{
+question:"8. Jaký svět je nejlepší?",
+image:"https://picsum.photos/800/350?random=8",
+answers:[
+{text:"Superhrdinové",type:"action"},
+{text:"Moderní",type:"comedy"},
+{text:"Středověk",type:"fantasy"},
+{text:"Anime svět",type:"anime"}
+]
+},
+
+{
+question:"9. Jaký konec filmu chceš?",
+image:"https://picsum.photos/800/350?random=9",
+answers:[
+{text:"Epic win",type:"action"},
+{text:"Funny ending",type:"comedy"},
+{text:"Magický konec",type:"fantasy"},
+{text:"Emotional ending",type:"anime"}
+]
+},
+
+{
+question:"10. Jaký vibe chceš při sledování?",
+image:"https://picsum.photos/800/350?random=10",
+answers:[
+{text:"Adrenalin",type:"action"},
+{text:"Chill",type:"comedy"},
+{text:"Úžas",type:"fantasy"},
+{text:"Silné emoce",type:"anime"}
+]
+}
+
+];
+
+let movies={
+
+action:[
+"Avengers Endgame",
+"John Wick",
+"Doctor Strange",
+"Deadpool",
+"Mad Max Fury Road",
+"The Batman",
+"Iron Man",
+"Spider-Man No Way Home",
+"Mission Impossible",
+"Fast and Furious"
+],
+
+comedy:[
+"The Mask",
+"Blbý a blbější",
+"Božský Bruce",
+"Yes Man",
+"Superbad",
+"21 Jump Street",
+"Ted",
+"Jumanji",
+"Central Intelligence",
+"We're the Millers"
+],
+
+fantasy:[
+"Harry Potter",
+"Lord of the Rings",
+"Hobit",
+"Fantastic Beasts",
+"Narnia",
+"Percy Jackson",
+"Eragon",
+"Avatar",
+"Warcraft",
+"Doctor Strange"
+],
+
+anime:[
+"Naruto",
+"Attack on Titan",
+"Death Note",
+"Demon Slayer",
+"One Piece",
+"Your Name",
+"Spirited Away",
+"Tokyo Ghoul",
+"Jujutsu Kaisen",
+"Chainsaw Man"
+]
+
+};
+
+let currentQuestion=0;
+
+let scores={
+action:0,
+comedy:0,
+fantasy:0,
+anime:0
+};
+
+function showQuestion(){
+
+let q=questions[currentQuestion];
+
+document.getElementById("question").innerText=q.question;
+document.getElementById("question-image").src=q.image;
+
+let html="";
+
+q.answers.forEach(answer=>{
+
+html+=`
+<button onclick="selectAnswer('${answer.type}')">
+${answer.text}
+</button>
+`;
+
+});
+
+document.getElementById("answers").innerHTML=html;
+
+updateProgressBar();
+
+}
+
+function selectAnswer(type){
+
+document.getElementById("clickSound")
+.play()
+.catch(()=>{});
+
+scores[type]++;
+
+currentQuestion++;
+
+if(currentQuestion<questions.length){
+showQuestion();
+}
+else{
+showResult();
+}
+
+}
+
+function updateProgressBar(){
+
+let progress=(currentQuestion/questions.length)*100;
+
+document.getElementById("progress-bar").style.width=progress+"%";
+
+}
+
+function showResult(){
+
+let maxType=Object.keys(scores)
+.reduce((a,b)=>scores[a]>scores[b]?a:b);
+
+let resultHTML=`
+<h2 class="result-title">
+🎬 Doporučené filmy
+</h2>
+`;
+
+movies[maxType].forEach(movie=>{
+
+resultHTML+=`
+
+<div class="movie-card">
+
+<img src="https://picsum.photos/600/300?random=${Math.floor(Math.random()*1000)}">
+
+<h2>${movie}</h2>
+
+<a href="https://www.youtube.com/results?search_query=${movie}+trailer"
+target="_blank">
+
+<button>
+Trailer
+</button>
+
+</a>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("question").style.display="none";
+document.getElementById("answers").style.display="none";
+document.getElementById("question-image").style.display="none";
+
+document.getElementById("result").innerHTML=resultHTML;
+
+document.getElementById("progress-bar").style.width="100%";
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
